@@ -50,7 +50,7 @@ It runs **fully offline** out of the box with a built-in rule-based translator (
 ## 📈 By the Numbers
 
 <div align="center">
-<img src="./assets/stats.svg" width="100%" alt="111 tests passing, 3 database engines, 100% read-only and audited"/>
+<img src="./assets/stats-banner.svg" width="100%" alt="111 tests passing, 3 database engines, 100% read-only and audited"/>
 </div>
 
 <img src="./assets/divider.svg" width="100%" alt=""/>
@@ -139,14 +139,6 @@ python -m askql serve                           # http://127.0.0.1:8000
 <img src="https://img.shields.io/badge/Claude-D97757?style=flat-square&logo=claude&logoColor=white"/>
 <img src="https://img.shields.io/badge/OpenAI-412991?style=flat-square&logo=openai&logoColor=white"/>
 </p>
-
-<img src="./assets/divider.svg" width="100%" alt=""/>
-
-## 🧭 Roadmap
-
-<div align="center">
-<img src="./assets/roadmap.svg" width="100%" alt="AskQL roadmap from v1.0 to embedding-based schema retrieval"/>
-</div>
 
 <img src="./assets/divider.svg" width="100%" alt=""/>
 
