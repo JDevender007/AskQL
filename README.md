@@ -50,7 +50,7 @@ It runs **fully offline** out of the box with a built-in rule-based translator (
 ## 📈 By the Numbers
 
 <div align="center">
-<img src="./assets/stats.svg" width="100%" alt="111 tests passing, 100% eval accuracy, 3 database engines, 100% read-only and audited"/>
+<img src="./assets/stats.svg" width="100%" alt="111 tests passing, 3 database engines, 100% read-only and audited"/>
 </div>
 
 <img src="./assets/divider.svg" width="100%" alt=""/>
