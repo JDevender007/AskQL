@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "askql"
+version = "1.0.0"
+description = "Natural language to safe, read-only database queries (SQL and MongoDB)"
+requires-python = ">=3.10"
+dependencies = ["flask>=3.0"]
+
+[project.optional-dependencies]
+sql = ["sqlalchemy>=2.0"]
+postgres = ["sqlalchemy>=2.0", "psycopg2-binary"]
+mysql = ["sqlalchemy>=2.0", "pymysql"]
+mongo = ["pymongo>=4"]
+excel = ["pandas", "openpyxl"]
+prod = ["gunicorn>=22"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+askql = "askql.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["askql*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,10 @@
+[
+  {"question": "how many employees are there", "gold_sql": "SELECT COUNT(*) FROM employees"},
+  {"question": "average salary of employees", "gold_sql": "SELECT AVG(salary) FROM employees"},
+  {"question": "total amount of orders", "gold_sql": "SELECT SUM(amount) FROM orders"},
+  {"question": "top 5 employees by salary", "gold_sql": "SELECT * FROM employees ORDER BY salary DESC LIMIT 5"},
+  {"question": "how many orders per status", "gold_sql": "SELECT status, COUNT(*) FROM orders GROUP BY status"},
+  {"question": "average salary per city", "gold_sql": "SELECT city, AVG(salary) FROM employees GROUP BY city"},
+  {"question": "show orders where status is shipped", "gold_sql": "SELECT * FROM orders WHERE status = 'shipped'"},
+  {"question": "employees with salary greater than 100000", "gold_sql": "SELECT * FROM employees WHERE salary > 100000"}
+]

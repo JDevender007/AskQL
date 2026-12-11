@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e1b4b"/>
+      <stop offset="0.55" stop-color="#4c1d95"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="280" rx="18" fill="url(#bg)"/>
+  <circle cx="180" cy="60" r="150" fill="url(#glow)">
+    <animate attributeName="opacity" values="0.7;1;0.7" dur="5s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="1050" cy="230" r="170" fill="url(#glow)">
+    <animate attributeName="opacity" values="1;0.5;1" dur="6s" repeatCount="indefinite"/>
+  </circle>
+  <rect x="-300" y="0" width="260" height="280" fill="url(#shine)" transform="skewX(-18)">
+    <animate attributeName="x" values="-300;1350" dur="6s" repeatCount="indefinite"/>
+  </rect>
+  <text x="600" y="128" text-anchor="middle" font-size="96" font-weight="800" fill="#ffffff" letter-spacing="2">AskQL</text>
+  <text x="600" y="178" text-anchor="middle" font-size="30" font-weight="600" fill="#ddd6fe">Ask your database, in plain English</text>
+  <text x="600" y="224" text-anchor="middle" font-size="19" fill="#bfdbfe" letter-spacing="3">SQL · MONGODB · OFFLINE-FIRST · READ-ONLY SAFE</text>
+</svg>

@@ -1,0 +1,25 @@
+services:
+  api:
+    build:
+      context: .
+      args:
+        EXTRAS: ""            # e.g. "postgres" or "mongo"
+    ports: ["127.0.0.1:8000:8000"]   # bound to localhost; put a TLS reverse proxy in front
+    env_file: .env
+    volumes: ["./data:/data"]
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+
+  # Optional fully-local LLM (no API keys, no data leaves the host):
+  #   docker compose --profile local-llm up -d
+  #   docker compose exec ollama ollama pull qwen2.5-coder:7b
+  #   then set ASKQL_LLM_PROVIDER=ollama and OPENAI_BASE_URL=http://ollama:11434/v1 in .env
+  ollama:
+    image: ollama/ollama
+    profiles: ["local-llm"]
+    volumes: ["ollama:/root/.ollama"]
+
+volumes:
+  ollama:

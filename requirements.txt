@@ -1,0 +1,9 @@
+flask>=3.0
+gunicorn>=22        # production server
+pytest>=8.0         # tests
+
+# Optional - install what your database needs (or: pip install ".[postgres]")
+# sqlalchemy>=2.0 psycopg2-binary   # PostgreSQL
+# sqlalchemy>=2.0 pymysql           # MySQL / MariaDB
+# pymongo                           # MongoDB
+# pandas openpyxl                   # Excel import

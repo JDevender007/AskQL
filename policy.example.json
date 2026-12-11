@@ -1,0 +1,12 @@
+{
+  "roles": {
+    "viewer":  {"allowed_tables": ["departments", "orders"], "mask_pii": true},
+    "analyst": {"mask_pii": true},
+    "admin":   {"mask_pii": false}
+  },
+  "pii_column_patterns": ["e?mail", "phone", "mobile", "aadh?aar", "passport", "birth", "address"],
+  "glossary": {
+    "high value order": "an order with amount greater than 3000",
+    "senior employee": "an employee hired before 2018-01-01"
+  }
+}
