@@ -13,5 +13,8 @@
   {"question": "how many unique employee ids are in orders", "gold_sql": "SELECT COUNT(DISTINCT employee_id) FROM orders"},
   {"question": "employees with salary at least 100000", "gold_sql": "SELECT * FROM employees WHERE salary >= 100000"},
   {"question": "list employees sorted by salary descending", "gold_sql": "SELECT * FROM employees ORDER BY salary DESC"},
-  {"question": "orders per status", "gold_sql": "SELECT status, COUNT(*) FROM orders GROUP BY status"}
+  {"question": "orders per status", "gold_sql": "SELECT status, COUNT(*) FROM orders GROUP BY status"},
+  {"question": "average salary per department", "gold_sql": "SELECT departments.name, AVG(employees.salary) FROM employees JOIN departments ON employees.department_id = departments.id GROUP BY departments.name"},
+  {"question": "how many orders per department", "gold_sql": "SELECT departments.name, COUNT(*) FROM orders JOIN employees ON orders.employee_id = employees.id JOIN departments ON employees.department_id = departments.id GROUP BY departments.name"},
+  {"question": "employees in department Engineering", "gold_sql": "SELECT employees.* FROM employees JOIN departments ON employees.department_id = departments.id WHERE departments.name = 'Engineering'"}
 ]

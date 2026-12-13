@@ -168,6 +168,7 @@ class AskQLEngine:
         messages = list(history or []) + [{"role": "user", "content": question.strip()}]
         system = self._system(schema, question, glossary, examples)
         raw = ""
+        empty_retry = False
         for attempt in range(1, self.max_retries + 2):
             result.attempts = attempt
             try:
@@ -179,6 +180,19 @@ class AskQLEngine:
                 result.columns, result.rows, result.truncated = self.adapter.execute(
                     query, self.row_limit, timeout_s
                 )
+                # Empty-result repair (LLM providers only; the offline
+                # translator is deterministic): a wrong literal usually
+                # yields zero rows, so give the model one chance to fix it.
+                if (not result.rows and not empty_retry and attempt <= self.max_retries
+                        and self.llm.name != "offline"):
+                    empty_retry = True
+                    messages += [
+                        {"role": "assistant", "content": raw},
+                        {"role": "user", "content": "That query returned no rows. Check literal "
+                                                     "values against the schema value hints and "
+                                                     "return a corrected query."},
+                    ]
+                    continue
                 result.error = result.error_code = None
                 return result
             except QueryExecutionError as e:

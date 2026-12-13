@@ -45,7 +45,7 @@
 
 ## Known limits
 
-- Offline translator: single-table questions (aggregates incl. COUNT DISTINCT, group-by, top-N, single-record superlatives, sorted lists, and filters: comparisons, BETWEEN, NOT-equals, IN lists, date after/before, case-insensitive text equality); no joins or follow-ups — use an LLM provider for those. With `ASKQL_SAMPLE_ROWS>0`, SQL adapters also expose low-cardinality column values (`values: ...` in the prompt) so LLMs copy literals exactly.
+- Offline translator: single-table questions plus simple FK joins (group-by and filters on related tables, multi-hop paths via the FK graph) — aggregates incl. COUNT DISTINCT, group-by, top-N, single-record superlatives, sorted lists, and filters: comparisons, BETWEEN, NOT-equals, IN lists, date after/before, case-insensitive text equality; no arbitrary joins, complex nested logic, or follow-ups — use an LLM provider for those. With `ASKQL_SAMPLE_ROWS>0`, SQL adapters also expose low-cardinality column values (`values: ...` in the prompt) so LLMs copy literals exactly, and the translator snaps typed literals to those values.
 - Follow-up quality depends on the LLM; the engine only supplies history.
 - Result masking is by column *name*; a computed alias of a restricted column is prevented by rejecting the restricted name in the query rather than by data tracing.
 - SQLite adapter shares one connection behind a lock (fine for a demo / small team; use PostgreSQL/MySQL for real concurrency).

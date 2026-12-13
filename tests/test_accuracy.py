@@ -94,6 +94,55 @@ def test_sqlite_adapter_populates_value_hints(db_path):
     assert all(not t.value_hints for t in plain.tables)
 
 
+def _join_schema() -> Schema:
+    departments = Table("departments", [Column("id", "INTEGER", True), Column("name", "TEXT"),
+                                        Column("location", "TEXT")])
+    employees = Table("employees", [Column("id", "INTEGER", True), Column("name", "TEXT"),
+                                    Column("salary", "REAL"),
+                                    Column("department_id", "INTEGER", references="departments.id")])
+    orders = Table("orders", [Column("id", "INTEGER", True),
+                              Column("employee_id", "INTEGER", references="employees.id"),
+                              Column("amount", "REAL"), Column("status", "TEXT")])
+    return Schema("sql", "sqlite", [departments, employees, orders])
+
+
+def test_join_group_by_related_table():
+    sql = translate("average salary per department", _join_schema())
+    assert "JOIN departments ON employees.department_id = departments.id" in sql
+    assert "GROUP BY departments.name" in sql
+    assert "AVG(employees.salary)" in sql
+
+
+def test_join_two_hop_count():
+    sql = translate("how many orders per department", _join_schema())
+    assert "JOIN employees ON orders.employee_id = employees.id" in sql
+    assert "JOIN departments ON employees.department_id = departments.id" in sql
+    assert "GROUP BY departments.name" in sql
+
+
+def test_join_related_filter():
+    sql = translate("employees in department Engineering", _join_schema())
+    assert "JOIN departments ON employees.department_id = departments.id" in sql
+    assert "LOWER(departments.name) = LOWER('Engineering')" in sql
+    assert sql.startswith("SELECT employees.*")
+
+
+def test_empty_result_retry_for_llm_only(make_service):
+    from tests.conftest import ADMIN, ScriptedLLM
+
+    llm = ScriptedLLM([
+        "```sql\nSELECT name FROM employees WHERE city = 'Nowhere'\n```",
+        "```sql\nSELECT name FROM employees WHERE city = 'Chennai'\n```",
+    ])
+    svc = make_service(llm)
+    d = svc.ask("names of employees in Chennai", ADMIN)
+    assert d["ok"] and d["attempts"] == 2 and len(llm.prompts) == 2
+    # offline translator is deterministic: an empty result is returned as-is
+    svc2 = make_service()
+    d2 = svc2.ask("employees with salary greater than 999999999", ADMIN)
+    assert d2["ok"] and d2["rows"] == [] and d2["attempts"] == 1
+
+
 def test_prompt_rules_present(make_service):
     svc = make_service()
     prompt = svc.engine._system(svc.engine.schema, "how many unique customers are there")
