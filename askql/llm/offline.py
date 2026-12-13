@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 
+from ..ml import best_fuzzy, tfidf_scores
 from ..schema import Schema, Table
 from .base import BaseLLM, Prompt
 
@@ -62,10 +63,21 @@ def _has(q: str, phrase: str) -> bool:
 
 
 def _pick_table(q: str, schema: Schema) -> Table | None:
-    best, best_score = None, 0
-    for t in schema.tables:
+    # Keyword score (table name hits weigh most) blended with TF-IDF cosine
+    # over each table's name + columns + value hints (schema linking):
+    # rare-term matches outweigh ubiquitous ones.
+    docs = [
+        " ".join([t.name.replace("_", " ")]
+                 + [c.name.replace("_", " ") for c in t.columns]
+                 + [str(v) for vals in t.value_hints.values() for v in vals])
+        for t in schema.tables
+    ]
+    sims = tfidf_scores(q, docs)
+    best, best_score = None, 0.0
+    for t, sim in zip(schema.tables, sims):
         score = sum(2 for f in _forms(t.name) if _has(q, f))
         score += sum(1 for c in t.columns if any(_has(q, f) for f in _forms(c.name)))
+        score += 4.0 * sim
         if score > best_score:
             best, best_score = t, score
     if best is None and len(schema.tables) == 1:
@@ -107,6 +119,18 @@ def _eq(col, val: str) -> str:
     return f"{_q(col.name)} = {_lit(val)}"
 
 
+def _snap(t: Table, col, val: str) -> str:
+    """Snap a user-typed literal to the closest known column value, if any.
+
+    Uses the schema's value hints (present when sample rows are enabled):
+    'shiped' -> 'shipped', 'Shipped' -> 'shipped'. No hints -> unchanged.
+    """
+    hints = t.value_hints.get(col.name)
+    if not hints:
+        return val
+    return str(best_fuzzy(val, hints) or val)
+
+
 def _filters(question: str, q: str, t: Table):
     """Build WHERE conditions from the question. Returns (conditions, used_columns)."""
     where, used = [], set()
@@ -135,7 +159,7 @@ def _filters(question: str, q: str, t: Table):
         # NOT equals (checked before plain equality so "is not" is not read as a value)
         m = re.search(rf"\b{name}\s+(?:is\s+not|isn't|not equal to)\s+'?([\w\-\.]+(?: [A-Za-z][\w\-]*)*)'?", original, re.I)
         if m:
-            val = m.group(1).strip()
+            val = _snap(t, c, m.group(1).strip())
             if re.fullmatch(r"-?\d+(\.\d+)?", val):
                 where.append(f"{_q(c.name)} != {val}")
             elif _is_text(c):
@@ -147,7 +171,7 @@ def _filters(question: str, q: str, t: Table):
         # IN list: "status is shipped or pending"
         m = re.search(rf"\b{name}\s*(?:is|=|==|equals|:)\s+(.+)$", original, re.I)
         if m and " or " in m.group(1).lower():
-            parts = [p.strip().strip("'\"") for p in re.split(r"\s+or\s+", m.group(1), flags=re.I)]
+            parts = [_snap(t, c, p.strip().strip("'\"")) for p in re.split(r"\s+or\s+", m.group(1), flags=re.I)]
             if 2 <= len(parts) <= 5 and all(re.fullmatch(r"[\w\-\. ]+", p) and len(p.split()) <= 3 for p in parts) \
                     and not any(_has(q, other.name.lower().replace("_", " "))
                                 for other in t.columns if other.name != c.name):
@@ -164,7 +188,7 @@ def _filters(question: str, q: str, t: Table):
         # plain equality
         m = re.search(rf"\b{name}\s*(?:is|=|==|equals|:)\s*'?([\w\-\.]+(?: [A-Z][\w\-]*)*)'?", original, re.I)
         if m:
-            where.append(_eq(c, m.group(1).strip()))
+            where.append(_eq(c, _snap(t, c, m.group(1).strip())))
             used.add(c.name)
     return where, used
 

@@ -96,16 +96,27 @@ class Store:
         return True
 
     def similar_examples(self, question: str, k: int = 3, min_score: float = 0.35) -> list[tuple[str, str]]:
-        """Top-k verified examples by word-overlap (Jaccard) with the question."""
+        """Top-k verified examples for a question.
+
+        Blends word-overlap (Jaccard) with TF-IDF cosine similarity over
+        the example corpus: rare discriminating terms ("salary", "status")
+        outweigh words that appear in almost every question ("how many").
+        """
+        from .ml import tfidf_scores
+
         qw = _words(question)
         if not qw:
             return []
         with self._lock:
             rows = self._conn.execute("SELECT question, query FROM examples ORDER BY id DESC LIMIT 1000").fetchall()
+        if not rows:
+            return []
+        sims = tfidf_scores(question, [r["question"] for r in rows])
         scored = []
-        for r in rows:
+        for r, sim in zip(rows, sims):
             ew = _words(r["question"])
-            score = len(qw & ew) / len(qw | ew) if ew else 0
+            jaccard = len(qw & ew) / len(qw | ew) if ew else 0
+            score = 0.5 * jaccard + 0.5 * sim
             if score >= min_score:
                 scored.append((score, r["question"], r["query"]))
         scored.sort(reverse=True)

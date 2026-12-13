@@ -30,6 +30,7 @@
 - **Verified learning without fine-tuning.** Thumbs-up answers become few-shot examples (word-overlap retrieval); a thumbs-down removes the example and clears the cache. Examples that touch tables a role cannot see are never shown to that role.
 - **Measure, don't guess.** `askql eval` scores *result-set* correctness so prompt/model changes are judged on evidence, and it gates CI.
 - **Config is validated at start-up** (`config.py`) with messages that name the bad variable.
+- **Classical ML where it pays, neural models where they belong.** TF-IDF cosine schema linking and example retrieval, plus fuzzy literal snapping against value hints (`askql/ml.py`, standard library only), measurably improve accuracy offline with deterministic cost. A fine-tuned seq2seq DL translator (T5/CodeT5-class) would need multi-GB weights, GPU-class latency, and hundreds of in-domain training pairs to beat the LLM providers behind the same `BaseLLM` interface, so it is not a default dependency.
 
 ## Extension points
 

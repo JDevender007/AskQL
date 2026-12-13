@@ -78,14 +78,24 @@ class Schema:
         relevant to the question (keyword overlap) so the prompt stays small."""
         tables = self.tables
         if question and len(tables) > max_tables:
+            from .ml import tfidf_scores
+
             words = set(re.findall(r"[a-z0-9]+", question.lower()))
+            docs = [
+                " ".join([t.name.replace("_", " ")]
+                         + [c.name.replace("_", " ") for c in t.columns]
+                         + [str(v) for vals in t.value_hints.values() for v in vals])
+                for t in tables
+            ]
+            sims = tfidf_scores(question, docs)
 
-            def score(t: Table) -> int:
-                bag = set(re.findall(r"[a-z0-9]+", t.name.lower()))
-                for c in t.columns:
+            def score(idx: int) -> float:
+                bag = set(re.findall(r"[a-z0-9]+", tables[idx].name.lower()))
+                for c in tables[idx].columns:
                     bag |= set(re.findall(r"[a-z0-9]+", c.name.lower()))
-                return len(words & bag)
+                return len(words & bag) + 3.0 * sims[idx]
 
-            tables = sorted(tables, key=score, reverse=True)[:max_tables]
+            order = sorted(range(len(tables)), key=score, reverse=True)[:max_tables]
+            tables = [tables[i] for i in order]
         label = "COLLECTION" if self.kind == "document" else "TABLE"
         return "\n".join(f"{label} {t.render()}" for t in tables)
