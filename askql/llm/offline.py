@@ -136,10 +136,12 @@ def _filters(question: str, q: str, t: Table):
         m = re.search(rf"\b{name}\s+(?:is\s+not|isn't|not equal to)\s+'?([\w\-\.]+(?: [A-Za-z][\w\-]*)*)'?", original, re.I)
         if m:
             val = m.group(1).strip()
-            if _is_text(c) and not re.fullmatch(r"-?\d+(\.\d+)?", val):
-                where.append(f"LOWER({_q(c.name)}) != LOWER({_lit(val.replace(chr(39), chr(39)*2))})")
+            if re.fullmatch(r"-?\d+(\.\d+)?", val):
+                where.append(f"{_q(c.name)} != {val}")
+            elif _is_text(c):
+                where.append(f"LOWER({_q(c.name)}) != LOWER({_lit(val)})")
             else:
-                where.append(f"{_q(c.name)} != {_lit(val.replace(chr(39), chr(39)*2)) if not re.fullmatch(r'-?\d+(\.\d+)?', val) else val}")
+                where.append(f"{_q(c.name)} != {_lit(val)}")
             used.add(c.name)
             continue
         # IN list: "status is shipped or pending"
@@ -152,10 +154,10 @@ def _filters(question: str, q: str, t: Table):
                 if all(re.fullmatch(r"-?\d+(\.\d+)?", p) for p in parts):
                     where.append(f"{_q(c.name)} IN ({', '.join(parts)})")
                 elif _is_text(c):
-                    vals = ", ".join(f"LOWER({_lit(p.replace(chr(39), chr(39)*2))})" for p in parts)
+                    vals = ", ".join(f"LOWER({_lit(p)})" for p in parts)
                     where.append(f"LOWER({_q(c.name)}) IN ({vals})")
                 else:
-                    vals = ", ".join(_lit(p.replace(chr(39), chr(39)*2)) for p in parts)
+                    vals = ", ".join(_lit(p) for p in parts)
                     where.append(f"{_q(c.name)} IN ({vals})")
                 used.add(c.name)
                 continue
