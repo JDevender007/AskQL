@@ -57,6 +57,21 @@ class SQLiteAdapter(DatabaseAdapter):
                 cur = self.conn.execute(f"SELECT * FROM {_quote(name)} LIMIT {int(sample_rows)}")
                 heads = [d[0] for d in cur.description]
                 table.sample_rows = [dict(zip(heads, map(jsonable, row))) for row in cur]
+                # Distinct values for low-cardinality text columns (<=20):
+                # helps the model copy literals exactly ('shipped', not 'Shipped').
+                for c in cols:
+                    typ = c.type.lower()
+                    if c.primary_key or not any(k in typ for k in ("char", "text", "clob")):
+                        continue
+                    try:
+                        vals = [r[0] for r in self.conn.execute(
+                            f"SELECT DISTINCT {_quote(c.name)} FROM {_quote(name)} LIMIT 21")]
+                    except Exception:
+                        continue
+                    if 0 < len(vals) < 21:
+                        hints = [jsonable(v) for v in vals if v is not None]
+                        if hints:
+                            table.value_hints[c.name] = hints
             tables.append(table)
         return Schema("sql", self.dialect, tables)
 

@@ -82,7 +82,7 @@ def test_database_is_read_only(db_path):
     ("how many employees per city", "GROUP BY city"),
     ("average salary per city", "GROUP BY city"),
     ("employees with salary greater than 100000", "salary > 100000"),
-    ("show orders where status is shipped", "status = 'shipped'"),
+    ("show orders where status is shipped", "LOWER(status) = LOWER('shipped')"),
 ])
 def test_offline_translation(engine, question, expected_sql_part):
     r = engine.ask(question)

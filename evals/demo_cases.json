@@ -6,5 +6,12 @@
   {"question": "how many orders per status", "gold_sql": "SELECT status, COUNT(*) FROM orders GROUP BY status"},
   {"question": "average salary per city", "gold_sql": "SELECT city, AVG(salary) FROM employees GROUP BY city"},
   {"question": "show orders where status is shipped", "gold_sql": "SELECT * FROM orders WHERE status = 'shipped'"},
-  {"question": "employees with salary greater than 100000", "gold_sql": "SELECT * FROM employees WHERE salary > 100000"}
+  {"question": "employees with salary greater than 100000", "gold_sql": "SELECT * FROM employees WHERE salary > 100000"},
+  {"question": "employees with salary between 100000 and 120000", "gold_sql": "SELECT * FROM employees WHERE salary BETWEEN 100000 AND 120000"},
+  {"question": "show orders where status is not shipped", "gold_sql": "SELECT * FROM orders WHERE status != 'shipped'"},
+  {"question": "which employee has the highest salary", "gold_sql": "SELECT * FROM employees ORDER BY salary DESC LIMIT 1"},
+  {"question": "how many unique employee ids are in orders", "gold_sql": "SELECT COUNT(DISTINCT employee_id) FROM orders"},
+  {"question": "employees with salary at least 100000", "gold_sql": "SELECT * FROM employees WHERE salary >= 100000"},
+  {"question": "list employees sorted by salary descending", "gold_sql": "SELECT * FROM employees ORDER BY salary DESC"},
+  {"question": "orders per status", "gold_sql": "SELECT status, COUNT(*) FROM orders GROUP BY status"}
 ]

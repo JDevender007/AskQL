@@ -18,6 +18,9 @@ class Table:
     name: str
     columns: list[Column] = field(default_factory=list)
     sample_rows: list[dict] = field(default_factory=list)
+    # Low-cardinality text values per column (populated only when sample
+    # rows are enabled): hugely improves LLM literal matching, e.g. status.
+    value_hints: dict[str, list] = field(default_factory=dict)
 
     def render(self) -> str:
         cols = []
@@ -27,6 +30,9 @@ class Table:
                 parts.append("PK")
             if c.references:
                 parts.append(f"FK->{c.references}")
+            hints = self.value_hints.get(c.name)
+            if hints:
+                parts.append("values: " + "|".join(str(v)[:40] for v in hints))
             cols.append(" ".join(parts))
         out = f"{self.name} ({', '.join(cols)})"
         for row in self.sample_rows:
@@ -61,7 +67,10 @@ class Schema:
                 continue
             cols = [c for c in t.columns if c.name.lower() not in hidden_columns]
             rows = [{k: v for k, v in r.items() if k.lower() not in hidden_columns} for r in t.sample_rows]
-            tables.append(Table(t.name, cols, rows))
+            visible = {c.name for c in cols}
+            hints = {k: v for k, v in t.value_hints.items()
+                     if k in visible and k.lower() not in hidden_columns}
+            tables.append(Table(t.name, cols, rows, hints))
         return Schema(self.kind, self.dialect, tables)
 
     def to_prompt(self, question: str | None = None, max_tables: int = 40) -> str:

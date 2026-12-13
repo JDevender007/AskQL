@@ -50,11 +50,28 @@ class SQLAlchemyAdapter(DatabaseAdapter):
             ]
             table = Table(name, cols)
             if sample_rows > 0:
+                preparer = insp.bind.dialect.identifier_preparer
                 with self.engine.connect() as conn:
                     res = conn.execute(text(f'SELECT * FROM "{name}" LIMIT {int(sample_rows)}'))
                     table.sample_rows = [
                         {k: jsonable(v) for k, v in row._mapping.items()} for row in res
                     ]
+                    # Distinct values for low-cardinality text columns (<=20),
+                    # mirroring the SQLite adapter's value hints.
+                    for c in cols:
+                        typ = c.type.lower()
+                        if c.primary_key or not any(k in typ for k in ("char", "text", "clob", "string")):
+                            continue
+                        try:
+                            vals = [r[0] for r in conn.execute(text(
+                                f"SELECT DISTINCT {preparer.quote(c.name)} "
+                                f"FROM {preparer.quote(name)} LIMIT 21"))]
+                        except Exception:
+                            continue
+                        if 0 < len(vals) < 21:
+                            hints = [jsonable(v) for v in vals if v is not None]
+                            if hints:
+                                table.value_hints[c.name] = hints
             tables.append(table)
         return Schema("sql", self.dialect, tables)
 
