@@ -12,7 +12,7 @@
 
 <a href="https://github.com/JDevender007/AskQL/actions/workflows/ci.yml"><img src="https://github.com/JDevender007/AskQL/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
 <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+"/>
-<img src="https://img.shields.io/badge/Tests-133%20passing-brightgreen?style=flat-square" alt="133 tests passing"/>
+<img src="https://img.shields.io/badge/Tests-139%20passing-brightgreen?style=flat-square" alt="139 tests passing"/>
 <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License"/>
 
 </div>
@@ -27,9 +27,9 @@
 
 **AskQL** turns plain-English questions into one safe, read-only database query. It reads only the schema your role is allowed to see, has an LLM — cloud or fully local — write the query, validates it, enforces access policy, runs it with a timeout, masks sensitive columns, and audits every request.
 
-It runs **fully offline** out of the box with a built-in rule-based translator (no API key, no internet), and scales up to Claude, OpenAI, or a local Ollama model for joins and complex logic. Databases: SQLite built in, PostgreSQL/MySQL and more via SQLAlchemy, and MongoDB.
+It runs **fully offline** out of the box with a built-in rule-based translator (no API key, no internet), and scales up to Claude, OpenAI, OpenCode Zen, or a local Ollama model for joins and complex logic. Databases: SQLite built in, PostgreSQL/MySQL and more via SQLAlchemy, and MongoDB.
 
-- 🔭 **This repo:** AskQL v1.0 — CLI, HTTP API, Docker, and a 133-test suite with an accuracy gate in CI
+- 🔭 **This repo:** AskQL v1.0 — CLI, HTTP API, Docker, and a 139-test suite with an accuracy gate in CI
 - 🌱 **Next:** live-database smoke tests, SSO/OIDC, Redis-backed multi-replica state, embedding-based schema retrieval
 - 🎨 **Also into:** the same profile's other work — Python, data analytics, networking, AI/ML (see [my profile](https://github.com/JDevender007))
 - 📫 **Reach me:** [LinkedIn](https://www.linkedin.com/in/devender-j)
@@ -39,7 +39,7 @@ It runs **fully offline** out of the box with a built-in rule-based translator (
 <table>
 <tr>
 <td align="center" width="25%"><h3>🗄️</h3><b>Databases</b><br/><sub>SQLite, PostgreSQL, MySQL, MongoDB — one adapter interface</sub></td>
-<td align="center" width="25%"><h3>🤖</h3><b>LLM Providers</b><br/><sub>Claude, OpenAI, Ollama local, offline translator</sub></td>
+<td align="center" width="25%"><h3>🤖</h3><b>LLM Providers</b><br/><sub>Claude, OpenAI, OpenCode Zen, Ollama local, offline translator</sub></td>
 <td align="center" width="25%"><h3>🔒</h3><b>Safety &amp; Access</b><br/><sub>Read-only validation, RBAC allow-lists, PII masking, expiring keys</sub></td>
 <td align="center" width="25%"><h3>📊</h3><b>Ops &amp; Quality</b><br/><sub>Audit log, metrics, cache, eval gate, Docker + CI</sub></td>
 </tr>
@@ -50,7 +50,7 @@ It runs **fully offline** out of the box with a built-in rule-based translator (
 ## 📈 By the Numbers
 
 <div align="center">
-<img src="./assets/stats-scoreboard.svg" width="100%" alt="133 tests passing, 3 database engines, 100% read-only and audited"/>
+<img src="./assets/stats-zen.svg" width="100%" alt="139 tests passing, 3 database engines, 100% read-only and audited"/>
 </div>
 
 <img src="./assets/divider.svg" width="100%" alt=""/>
@@ -62,9 +62,9 @@ It runs **fully offline** out of the box with a built-in rule-based translator (
 | ⌨️ **CLI** | `ask`, `shell` (follow-ups), `schema`, `import`, `keys`, `audit purge`, `eval`, `serve`, `version` |
 | 🌐 **HTTP API** | `POST /ask` (JSON or CSV), `/schema`, `/feedback`, admin `/audit` + `/metrics`, browser UI, OpenAPI |
 | 🗄️ **Adapters** | SQLite (stdlib only), SQLAlchemy (Postgres/MySQL/…), MongoDB — schema, validate, execute, ping |
-| 🤖 **LLMs** | Anthropic, OpenAI-compatible, Ollama, and an offline rule-based translator |
+| 🤖 **LLMs** | Anthropic, OpenAI-compatible, OpenCode Zen (Console), Ollama, and an offline rule-based translator |
 | 🛡️ **Guardrails** | Single-SELECT validation, read-only execution, timeouts, self-repair, PII masking |
-| 🧪 **Quality** | 133 pytest tests + execution-accuracy eval gate (100% on bundled cases) wired into CI |
+| 🧪 **Quality** | 139 pytest tests + execution-accuracy eval gate (100% on bundled cases) wired into CI |
 
 <details>
 <summary><b>🏗️ How AskQL is built</b></summary>

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import uuid
 
 from ..errors import LLMError
 from .base import BaseLLM, Prompt, post_json
@@ -69,6 +70,62 @@ class OpenAICompatLLM(BaseLLM):
             raise LLMError(f"Unexpected response: {str(data)[:200]}") from e
 
 
+# OpenCode Zen (now "OpenCode Console"): one API key, every major model,
+# served through OpenAI-compatible inference endpoints that Console
+# translates to each model's native API. Docs: https://opencode.ai/docs/zen/
+ZEN_BASE_URL = "https://opencode.ai/inference/openai/v1"
+ZEN_DEFAULT_MODEL = "claude-sonnet-5-5"
+
+
+def _zen_key() -> str:
+    """Console API key: ASKQL_OPENCODE_API_KEY, else OPENCODE_API_KEY / OPENCODE_ZEN_API_KEY."""
+    return (_env("ASKQL_OPENCODE_API_KEY", "")
+            or os.getenv("OPENCODE_API_KEY", "")
+            or os.getenv("OPENCODE_ZEN_API_KEY", ""))
+
+
+class OpenCodeZenLLM(OpenAICompatLLM):
+    """OpenCode Zen/Console via its OpenAI-compatible Chat Completions endpoint.
+
+    A stable per-instance session id is sent as ``x-opencode-session`` so
+    Console can route consistently and reuse its prompt cache (required
+    for Go-plan keys). Any text model id from
+    https://opencode.ai/inference/v1/models (e.g. claude-sonnet-5-5,
+    deepseek-v4.1-flash, gpt-5.5) can be selected with ASKQL_MODEL.
+    """
+
+    name = "opencode-zen"
+
+    def __init__(self, api_key: str | None = None, model: str | None = None,
+                 base_url: str | None = None):
+        key = api_key or _zen_key()
+        if not key:
+            raise LLMError(
+                "OPENCODE_API_KEY is not set. Create a Console API key at "
+                "https://opencode.ai/console (Account → Personal API keys) "
+                "and set OPENCODE_API_KEY or ASKQL_OPENCODE_API_KEY.")
+        base = (base_url or os.getenv("OPENCODE_BASE_URL", "")
+                or _env("ASKQL_ZEN_BASE_URL", "") or ZEN_BASE_URL).rstrip("/")
+        super().__init__(key, model or _env("ASKQL_MODEL", ZEN_DEFAULT_MODEL), base)
+        self.session_id = "ses_" + uuid.uuid4().hex[:24]
+
+    def generate(self, prompt: Prompt) -> str:
+        data = post_json(
+            f"{self.base_url}/chat/completions",
+            {"Authorization": f"Bearer {self.api_key}",
+             "x-opencode-session": self.session_id},
+            {
+                "model": self.model,
+                "temperature": 0,
+                "messages": [{"role": "system", "content": prompt.system}, *prompt.messages],
+            },
+        )
+        try:
+            return data["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as e:
+            raise LLMError(f"Unexpected OpenCode Zen response: {str(data)[:200]}") from e
+
+
 def get_llm(provider: str | None = None) -> BaseLLM:
     """Choose a provider from ASKQL_LLM_PROVIDER, else from available API keys,
     else fall back to the offline rule-based translator."""
@@ -78,6 +135,8 @@ def get_llm(provider: str | None = None) -> BaseLLM:
             provider = "anthropic"
         elif os.getenv("OPENAI_API_KEY"):
             provider = "openai"
+        elif _zen_key():
+            provider = "opencode-zen"
         else:
             provider = "offline"
 
@@ -96,8 +155,11 @@ def get_llm(provider: str | None = None) -> BaseLLM:
             "", _env("ASKQL_MODEL", "llama3.1"),
             os.getenv("OPENAI_BASE_URL", "http://localhost:11434/v1"),
         )
+    if provider in {"opencode-zen", "zen", "opencode", "console"}:
+        return OpenCodeZenLLM()
     if provider == "offline":
         from .offline import OfflineLLM
 
         return OfflineLLM()
-    raise LLMError(f"Unknown provider {provider!r} (anthropic | openai | ollama | offline)")
+    raise LLMError(f"Unknown provider {provider!r} "
+                   "(anthropic | openai | ollama | opencode-zen | offline)")
